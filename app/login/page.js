@@ -1,0 +1,9 @@
+import Form from '../Form';
+export default async function Login({ searchParams }) {
+  const reg = !!(await searchParams).new;
+  const fields = [['email', 'Email', 'email'], ['password', 'Password', 'password']];
+  if (reg) { fields.unshift(['name', 'Full name']); fields.push(['pin', '4-digit transaction PIN', 'password']); }
+  return (<main><h2>{reg ? 'Create account' : 'Log in'}</h2>
+    <Form key={String(reg)} url="/api/auth" next="/dashboard" fields={fields} extra={{ register: reg }} button={reg ? 'Create account' : 'Log in'} />
+    <a href={reg ? '/login' : '/login?new=1'}>{reg ? 'I already have an account' : 'Create an account'}</a></main>);
+}
