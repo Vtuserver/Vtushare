@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { db, User, Tx, Plan, checkSecret } from '@/lib/db';
 import { userId } from '@/lib/auth';
+import { Provider, sendCustom } from '@/lib/providers';
 import { sendData } from '@/lib/gladtidings';
 export const maxDuration = 60;
 
@@ -12,15 +13,17 @@ export async function POST(req) {
   try {
     const b = await req.json(); await db();
     const live = process.env.LIVE_DATA === 'true';
-    if (live && !process.env.GLADTIDINGS_TOKEN) throw new Error('Data service is not set up');
     const phone = String(b.phone), network = String(b.network), code = String(b.plan);
     if (!/^0\d{10}$/.test(phone)) throw new Error('Enter an 11-digit phone number');
     if (!['MTN','AIRTEL','GLO','9MOBILE'].includes(network)) throw new Error('Choose a network');
     const isData = b.type === 'data';
-    let amount, detail;
+    let amount, detail, plan, provider;
     if (isData) {
-      const p = await Plan.findOne({ code, network, active: true });
-      if (!p || !code.startsWith('GT-')) throw new Error('Plan unavailable. Check that it matches the network.');
+      const p = await Plan.findOne({ code, network, active: true }).lean();
+      if (!p || !(p.provider || code.startsWith('GT-'))) throw new Error('Plan unavailable. Check that it matches the network.');
+      plan = p;
+      if (p.provider) provider = await Provider.findOne({ name: p.provider, active: true });
+      if (live && (p.provider ? !provider : !process.env.GLADTIDINGS_TOKEN)) throw new Error('This plan is not available right now');
       amount = p.price; detail = `${network} ${p.name} to ${phone}`;
     } else {
       if (live) throw new Error('Airtime is not available yet');
@@ -44,7 +47,7 @@ export async function POST(req) {
     });
     if (!live) return Response.json({ message: 'Test purchase recorded. Nothing was sent to the phone.' });
 
-    const result = await sendData({ network, phone, code, ident });
+    const result = provider ? await sendCustom(provider, plan, { network, phone, ident }) : await sendData({ network, phone, code, ident });
     await Tx.updateOne({ ref, status: 'PENDING' },
       { status: result.success ? 'SUCCESS' : 'PENDING', providerId: result.providerId, note: result.note }, { strict: false });
     return Response.json({ message: result.success ? 'Data sent successfully.' : 'Your order is pending. Do not buy it again. Contact support if it does not arrive.' });

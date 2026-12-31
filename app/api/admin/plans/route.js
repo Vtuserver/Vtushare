@@ -28,8 +28,9 @@ export async function POST(req) {
     for (const list of Object.values(j.Cableplan || {}))
       for (const p of list) if (p.cable) add(`CB-${p.id}`, p.cable, p.package, Math.round(Number(p.plan_amount) * 100));
     await db();
-    await Plan.bulkWrite([...ops.values()]);
-    await Plan.updateMany({ code: { $not: /^(GT|CB)-/ } }, { active: false });
+    for (const m of await Plan.find({ manual: true }).lean()) ops.delete(m.code); // keep the admin's edits
+    if (ops.size) await Plan.bulkWrite([...ops.values()]);
+    await Plan.updateMany({ code: { $not: /^(GT|CB|C)-/ } }, { active: false });
     return Response.json({ message: `Imported ${ops.size} plans. Skipped ${skipped}.` });
   } catch (e) { return Response.json({ error: e.message }, { status: 400 }); }
 }
