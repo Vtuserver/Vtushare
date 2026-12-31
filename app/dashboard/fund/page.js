@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation';
 import { db, User } from '@/lib/db';
 import { userId } from '@/lib/auth';
+import { settings } from '@/lib/settings';
 export default async function Fund() {
   const id = await userId(); if (!id) redirect('/login');
   await db();
   const u = await User.findById(id); if (!u) redirect('/login');
-  const { BANK_NAME, BANK_ACCOUNT_NAME, BANK_ACCOUNT_NUMBER, SUPPORT_WHATSAPP } = process.env;
+  const { bankName: BANK_NAME, accountName: BANK_ACCOUNT_NAME, accountNumber: BANK_ACCOUNT_NUMBER, whatsapp: SUPPORT_WHATSAPP } = await settings();
   return (<main><a href="/dashboard">Back to dashboard</a><h2>Fund wallet</h2>
     <h3>Bank transfer (manual)</h3>
     {BANK_ACCOUNT_NUMBER ? <div className="wallet">{BANK_NAME}<div className="bal">{BANK_ACCOUNT_NUMBER}</div>{BANK_ACCOUNT_NAME}
