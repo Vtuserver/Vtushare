@@ -4,6 +4,7 @@ import { db, User, Tx } from '@/lib/db';
 import { userId } from '@/lib/auth';
 import Balance from './Balance';
 const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/cable']];
+const history = [['Data','Wifi','/dashboard/history?type=data'],['Airtime','Smartphone','/dashboard/history?type=airtime'],['Other','History','/dashboard/history?type=other']];
 const soon = [['Bulk Data','Layers'],['Data Card','CreditCard'],['Data PIN','Ticket'],['Airtime to Cash','Banknote'],['Electricity','Lightbulb'],['Bonus to Wallet','Gift'],['Transfer','Send'],['Bulk SMS','Mail'],['Results','GraduationCap'],['Recharge Print','Printer'],['Referrals','Users'],['Developer API','Code']];
 const Tiles = ({ items }) => <div className="grid">{items.map(([name, icon, href]) => {
   const Icon = I[icon], inner = <><Icon aria-hidden />{name}{!href && <small>Soon</small>}</>;
@@ -17,14 +18,14 @@ export default async function Dashboard() {
   const naira = k => '₦' + (k / 100).toLocaleString('en-NG', { minimumFractionDigits: 2 });
   return (<><main>
     <div className="top"><div className="avatar">{u.name[0].toUpperCase()}</div><div><small>Welcome back</small><b>{u.name}</b></div></div>
-    <section className="wallet">Wallet balance<Balance value={naira(u.balance)} /><a className="fund" href="#fund">+ Fund wallet</a></section>
+    <section className="wallet">Wallet balance<Balance value={naira(u.balance)} /><a className="fund" href="/dashboard/fund">+ Fund wallet</a></section>
+    <h3>Transaction history</h3><Tiles items={history} />
     <h3>Quick actions</h3><Tiles items={main} />
     <h3 id="history">Recent transactions</h3><div className="card">{txs.length ? txs.map(t =>
       <div className="row" key={t.ref}><div>{t.detail}<small>{t.createdAt.toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos' })}</small></div><b>{naira(t.amount)}<br /><span className="tag">{t.status}</span></b></div>)
       : <>No transactions yet. <a href="/dashboard/buy">Buy your first data plan</a></>}</div>
     <h3>More services</h3><Tiles items={soon} />
-    <h3 id="fund">Fund wallet</h3><div className="card">Automated bank transfer is not connected yet. Contact support to fund your wallet.</div>
   </main>
-  <nav><a href="/dashboard"><I.Home aria-hidden />Home</a><a href="/dashboard/buy"><I.Wifi aria-hidden />Data</a><a href="#history"><I.History aria-hidden />History</a>
+  <nav><a href="/dashboard"><I.Home aria-hidden />Home</a><a href="/dashboard/buy"><I.Wifi aria-hidden />Data</a><a href="/dashboard/history"><I.History aria-hidden />History</a>
     <form action="/api/logout" method="post"><button><I.LogOut aria-hidden />Logout</button></form></nav></>);
 }
