@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { db, User, Tx, Plan, checkSecret } from '@/lib/db';
 import { userId } from '@/lib/auth';
-import { PLAN_IDS, sendData } from '@/lib/gladtidings';
+import { sendData } from '@/lib/gladtidings';
 export const maxDuration = 60;
 
 export async function POST(req) {
@@ -20,7 +20,7 @@ export async function POST(req) {
     let amount, detail;
     if (isData) {
       const p = await Plan.findOne({ code, network, active: true });
-      if (!p || !PLAN_IDS[code]) throw new Error('Plan unavailable. Check that it matches the network.');
+      if (!p || !code.startsWith('GT-')) throw new Error('Plan unavailable. Check that it matches the network.');
       amount = p.price; detail = `${network} ${p.name} to ${phone}`;
     } else {
       if (live) throw new Error('Airtime is not available yet');
