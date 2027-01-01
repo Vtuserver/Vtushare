@@ -1,4 +1,4 @@
 import Form from '../Form';
-export default function Admin() {
-  return <main><h2>Manual wallet funding</h2><Form url="/api/admin" button="Credit wallet" fields={[['email','Customer email','email'],['amount','Amount (₦)','number'],['reference','Payment reference'],['reason','Reason']]} /></main>;
+export default function Wallet() {
+  return <main><h2>Fund or deduct wallet</h2><Form url="/api/admin" button="Apply" fields={[['action', 'Action', 'text', [['credit', 'Fund (add money)'], ['debit', 'Deduct (remove money)']]], ['email', 'Customer email', 'email'], ['amount', 'Amount (₦)', 'number'], ['reference', 'Unique reference'], ['reason', 'Reason']]} /></main>;
 }

@@ -14,6 +14,7 @@ export async function POST(req) {
     } else {
       if (!u) throw new Error('Wrong details');
       await checkSecret(u, await bcrypt.compare(password, u.password));
+      if (['blocked', 'deleted'].includes(u.status)) throw new Error('This account is not active. Contact support.');
     }
     await signIn(String(u._id));
     return Response.json({ ok: true });

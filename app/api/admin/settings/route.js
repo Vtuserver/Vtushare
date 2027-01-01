@@ -1,10 +1,10 @@
-import { isAdmin } from '@/lib/admin';
+import { isOwner } from '@/lib/admin';
 import { db } from '@/lib/db';
 import { Setting, settings } from '@/lib/settings';
 export async function POST(req) {
   try {
     const b = await req.json();
-    if (!(await isAdmin())) return Response.json({ error: 'Please log in at /admin/login' }, { status: 403 });
+    if (!(await isOwner())) return Response.json({ error: 'Please log in at /admin/login' }, { status: 403 });
     await db();
     const old = await settings(), next = {};
     for (const f of ['bankName', 'accountName', 'accountNumber', 'whatsapp']) next[f] = String(b[f] || '').trim() || old[f];

@@ -1,6 +1,7 @@
 import { randomInt } from 'crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { isLive, gladToken } from '@/lib/keys';
 import { db, User, Tx, Plan, checkSecret } from '@/lib/db';
 import { userId } from '@/lib/auth';
 import { Provider, sendCustom } from '@/lib/providers';
@@ -12,7 +13,7 @@ export async function POST(req) {
   if (!id) return Response.json({ error: 'Please log in' }, { status: 401 });
   try {
     const b = await req.json(); await db();
-    const live = process.env.LIVE_DATA === 'true';
+    const live = await isLive();
     const phone = String(b.phone), network = String(b.network), code = String(b.plan);
     if (!/^0\d{10}$/.test(phone)) throw new Error('Enter an 11-digit phone number');
     if (!['MTN','AIRTEL','GLO','9MOBILE'].includes(network)) throw new Error('Choose a network');
@@ -23,7 +24,7 @@ export async function POST(req) {
       if (!p || !(p.provider || code.startsWith('GT-'))) throw new Error('Plan unavailable. Check that it matches the network.');
       plan = p;
       if (p.provider) provider = await Provider.findOne({ name: p.provider, active: true });
-      if (live && (p.provider ? !provider : !process.env.GLADTIDINGS_TOKEN)) throw new Error('This plan is not available right now');
+      if (live && (p.provider ? !provider : !(await gladToken()))) throw new Error('This plan is not available right now');
       amount = p.price; detail = `${network} ${p.name} to ${phone}`;
     } else {
       if (live) throw new Error('Airtime is not available yet');
@@ -40,8 +41,8 @@ export async function POST(req) {
     const ident = `Data${Date.now()}${randomInt(1000000, 9999999)}`;
     if (live) detail += ` (${ident})`;
     await mongoose.connection.transaction(async session => {
-      const w = await User.findOneAndUpdate({ _id: id, balance: { $gte: amount } }, { $inc: { balance: -amount } }, { new: true, session });
-      if (!w) throw new Error('Insufficient balance');
+      const w = await User.findOneAndUpdate({ _id: id, balance: { $gte: amount }, status: { $nin: ['suspended', 'blocked', 'deleted'] } }, { $inc: { balance: -amount } }, { new: true, session });
+      if (!w) throw new Error('Insufficient balance or account suspended');
       await Tx.create([{ user: id, ref, type: isData ? 'data' : 'airtime', detail, amount, before: w.balance + amount, after: w.balance, status: live ? 'PENDING' : 'SANDBOX' }], { session });
       await Tx.updateOne({ ref }, { ident, phone, code }, { strict: false, session });
     });

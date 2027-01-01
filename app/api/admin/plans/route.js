@@ -1,3 +1,4 @@
+import { gladToken } from '@/lib/keys';
 import { isAdmin } from '@/lib/admin';
 import { db, Plan } from '@/lib/db';
 const perGB = (size, cost) => { const [, n, u] = String(size).match(/([\d.]+)\s*(MB|GB|TB)/i) || []; return cost / (n * { MB: 1 / 1024, GB: 1, TB: 1024 }[u?.toUpperCase()]); };
@@ -8,10 +9,10 @@ export async function POST(req) {
     if (!(await isAdmin())) return Response.json({ error: 'Please log in at /admin/login' }, { status: 403 });
     const markup = Number(b.markup);
     if (!(markup >= 1 && markup <= 200)) throw new Error('Markup must be 1 to 200 percent');
-    let j;
+    let j; await db();
     if (b.json) j = JSON.parse(b.json);
     else {
-      const r = await fetch('https://www.gladtidingsdata.com/api/user/', { headers: { Authorization: `Token ${process.env.GLADTIDINGS_TOKEN}` }, cache: 'no-store' });
+      const r = await fetch('https://www.gladtidingsdata.com/api/user/', { headers: { Authorization: `Token ${await gladToken()}` }, cache: 'no-store' });
       if (!r.ok) throw new Error(`GladTidings refused (${r.status}). Paste the response instead.`);
       j = await r.json();
     }

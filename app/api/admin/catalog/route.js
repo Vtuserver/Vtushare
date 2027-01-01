@@ -1,4 +1,4 @@
-import { isAdmin } from '@/lib/admin';
+import { isAdmin, isOwner } from '@/lib/admin';
 import { randomUUID } from 'crypto';
 import { db, Plan } from '@/lib/db';
 import { Provider, seal } from '@/lib/providers';
@@ -16,6 +16,7 @@ export async function POST(req) {
       await Plan.updateOne({ code }, { network: v('network'), name: v('name'), price, active: v('active') !== 'no', manual: true,
         provider: v('provider'), planRef: v('planRef') }, { upsert: true, strict: false });
     } else if (action === 'provider') {
+      if (!(await isOwner())) throw new Error('Only the owner can change providers');
       const old = await Provider.findOne({ name: v('name') }), url = new URL(v('url'));
       if (url.protocol !== 'https:' || !/[a-z]/i.test(url.hostname.split('.').pop()) || !url.hostname.includes('.') || /\.(local|internal)$/.test(url.hostname)) throw new Error('Use a public https address');
       // A changed address needs the token again, so a saved token cannot be redirected elsewhere

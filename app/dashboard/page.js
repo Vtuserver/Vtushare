@@ -13,11 +13,12 @@ const Tiles = ({ items }) => <div className="grid">{items.map(([name, icon, href
 export default async function Dashboard() {
   const id = await userId(); if (!id) redirect('/login');
   await db();
-  const u = await User.findById(id); if (!u) redirect('/login');
+  const u = await User.findById(id); if (!u || ['blocked', 'deleted'].includes(u.status)) redirect('/login');
   const txs = await Tx.find({ user: id }).sort({ createdAt: -1 }).limit(10);
   const naira = k => '₦' + (k / 100).toLocaleString('en-NG', { minimumFractionDigits: 2 });
   return (<><main>
     <div className="top"><div className="avatar">{u.name[0].toUpperCase()}</div><div><small>Welcome back</small><b>{u.name}</b></div></div>
+    {u.role === 'admin' && <p><a className="btn" href="/admin/users">Admin panel</a></p>}
     <section className="wallet">Wallet balance<Balance value={naira(u.balance)} /><a className="fund" href="/dashboard/fund">+ Fund wallet</a></section>
     <h3>Transaction history</h3><Tiles items={history} />
     <h3>Quick actions</h3><Tiles items={main} />
