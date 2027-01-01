@@ -3,6 +3,7 @@ import * as I from 'lucide-react';
 import { db, User, Tx } from '@/lib/db';
 import { userId } from '@/lib/auth';
 import Balance from './Balance';
+import Accounts from './Accounts';
 const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/cable']];
 const history = [['Data','Wifi','/dashboard/history?type=data'],['Airtime','Smartphone','/dashboard/history?type=airtime'],['Other','History','/dashboard/history?type=other']];
 const soon = [['Bulk Data','Layers'],['Data Card','CreditCard'],['Data PIN','Ticket'],['Airtime to Cash','Banknote'],['Electricity','Lightbulb'],['Bonus to Wallet','Gift'],['Transfer','Send'],['Bulk SMS','Mail'],['Results','GraduationCap'],['Recharge Print','Printer'],['Referrals','Users'],['Developer API','Code']];
@@ -20,6 +21,7 @@ export default async function Dashboard() {
     <div className="top"><div className="avatar">{u.name[0].toUpperCase()}</div><div><small>Welcome back</small><b>{u.name}</b></div></div>
     {u.role === 'admin' && <p><a className="btn" href="/admin/users">Admin panel</a></p>}
     <section className="wallet">Wallet balance<Balance value={naira(u.balance)} /><a className="fund" href="/dashboard/fund">+ Fund wallet</a></section>
+    <h3>Automatic funding</h3><Accounts user={id} />
     <h3>Transaction history</h3><Tiles items={history} />
     <h3>Quick actions</h3><Tiles items={main} />
     <h3 id="history">Recent transactions</h3><div className="card">{txs.length ? txs.map(t =>
