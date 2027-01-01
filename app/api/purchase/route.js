@@ -2,6 +2,7 @@ import { randomInt } from 'crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { isLive, gladToken } from '@/lib/keys';
+import { priceFor } from '@/lib/notices';
 import { db, User, Tx, Plan, checkSecret } from '@/lib/db';
 import { userId } from '@/lib/auth';
 import { Provider, sendCustom } from '@/lib/providers';
@@ -34,6 +35,7 @@ export async function POST(req) {
       amount = n * 100; code = `AIR-${n}`; detail = `${network} airtime to ${phone}`;
     }
     const u = await User.findById(id);
+    if (plan) amount = priceFor(plan, u.role);
     await checkSecret(u, await bcrypt.compare(String(b.pin), u.pin));
     if (live && await Tx.exists({ user: id, status: 'PENDING', phone, code }))
       throw new Error('This order is already pending. Contact support before buying it again.');

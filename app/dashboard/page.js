@@ -2,9 +2,11 @@ import { redirect } from 'next/navigation';
 import * as I from 'lucide-react';
 import { db, User, Tx } from '@/lib/db';
 import { userId } from '@/lib/auth';
+import Popup from './Popup';
+import { Notice } from '@/lib/notices';
 import Balance from './Balance';
 import Accounts from './Accounts';
-const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/cable']];
+const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/cable'],['Price List','Table','/dashboard/pricing'],['Notifications','Bell','/dashboard/notifications']];
 const history = [['Data','Wifi','/dashboard/history?type=data'],['Airtime','Smartphone','/dashboard/history?type=airtime'],['Other','History','/dashboard/history?type=other']];
 const soon = [['Bulk Data','Layers'],['Data Card','CreditCard'],['Data PIN','Ticket'],['Airtime to Cash','Banknote'],['Electricity','Lightbulb'],['Bonus to Wallet','Gift'],['Transfer','Send'],['Bulk SMS','Mail'],['Results','GraduationCap'],['Recharge Print','Printer'],['Referrals','Users'],['Developer API','Code']];
 const Tiles = ({ items }) => <div className="grid">{items.map(([name, icon, href]) => {
@@ -16,8 +18,10 @@ export default async function Dashboard() {
   await db();
   const u = await User.findById(id); if (!u || ['blocked', 'deleted'].includes(u.status)) redirect('/login');
   const txs = await Tx.find({ user: id }).sort({ createdAt: -1 }).limit(10);
+  const pop = await Notice.findOne({ active: true, popup: true }).sort({ createdAt: -1 });
   const naira = k => '₦' + (k / 100).toLocaleString('en-NG', { minimumFractionDigits: 2 });
   return (<><main>
+    {pop && <Popup id={pop.id} title={pop.title} message={pop.message} />}
     <div className="top"><div className="avatar">{u.name[0].toUpperCase()}</div><div><small>Welcome back</small><b>{u.name}</b></div></div>
     {u.role === 'admin' && <p><a className="btn" href="/admin/users">Admin panel</a></p>}
     <section className="wallet">Wallet balance<Balance value={naira(u.balance)} /><a className="fund" href="/dashboard/fund">+ Fund wallet</a></section>
