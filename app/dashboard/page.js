@@ -26,11 +26,14 @@ export default async function Dashboard() {
   return (<><main>
     {pop && <Popup id={pop.id} title={pop.title} message={pop.message} />}
     <div className="top"><div className="avatar">{u.name[0].toUpperCase()}</div><div><small>Welcome back</small><b>{u.name}</b></div></div>
-    {u.role === 'admin' && <p><a className="btn" href="/admin/users">Admin panel</a></p>}
+    {u.role === 'admin' && <p><a className="btn" href="/admin/home">Admin panel</a></p>}
     <section className="wallet">Wallet balance<Balance value={naira(u.balance)} /><a className="fund" href="/dashboard/fund">+ Fund wallet</a></section>
     <h3>Automatic funding</h3><Accounts user={id} />
     <h3>Transaction history</h3><Tiles items={history} />
-    <h3>Quick actions</h3><Tiles items={main} />
+    {[['Buy and pay', ['Buy Data','Airtime','Bulk Data','Cable TV','Electricity','Results','Bulk SMS']],
+      ['Money and rewards', ['Transfer','Airtime to Cash','Bonus to Wallet','Referrals']],
+      ['Cards and tools', ['Data Card','Data PIN','Recharge Print','Price List','Notifications','Developer API']]].map(([g, names]) =>
+      <section key={g}><h3>{g}</h3><Tiles items={names.map(n => main.find(x => x[0] === n)).filter(Boolean)} /></section>)}
     <h3 id="history">Recent transactions</h3><div className="card">{txs.length ? txs.map(t =>
       <div className="row" key={t.ref}><div>{t.detail}<small>{t.createdAt.toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos' })}</small></div><b>{naira(t.amount)}<br /><span className="tag">{t.status}</span></b></div>)
       : <>No transactions yet. <a href="/dashboard/buy">Buy your first data plan</a></>}</div>
