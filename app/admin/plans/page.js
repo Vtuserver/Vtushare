@@ -10,7 +10,6 @@ export default function Plans() {
     } catch { setMsg('Import failed'); }
   }
   return (<main><h2>Import GladTidings plans</h2><form onSubmit={send} className="card">
-    <label>Admin key<input name="adminKey" type="password" required /></label>
     <label>Data markup (%)<input name="markup" type="number" defaultValue="20" required /></label>
     <label>Get User Details response (leave empty to fetch)<textarea name="json" rows="8" style={{ width: '100%' }} /></label>
     <button>Import</button><p role="status">{msg}</p></form></main>);

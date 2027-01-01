@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-const FIELDS = [['adminKey', 'Admin key', 'password'], ['bankName', 'Bank name'], ['accountName', 'Account name'], ['accountNumber', 'Account number'], ['whatsapp', 'Support WhatsApp (234...)']];
+const FIELDS = [['bankName', 'Bank name'], ['accountName', 'Account name'], ['accountNumber', 'Account number'], ['whatsapp', 'Support WhatsApp (234...)']];
 export default function Settings() {
   const [msg, setMsg] = useState('');
   async function save(e) {
@@ -12,6 +12,6 @@ export default function Settings() {
     } catch { setMsg('Could not save'); }
   }
   return (<main><h2>Payment and support details</h2><p>Leave a box empty to keep its current value.</p><form onSubmit={save} className="card">
-    {FIELDS.map(([name, label, type = 'text']) => <label key={name}>{label}<input name={name} type={type} required={name === 'adminKey'} /></label>)}
+    {FIELDS.map(([name, label, type = 'text']) => <label key={name}>{label}<input name={name} type={type} /></label>)}
     <button>Save</button><p role="status">{msg}</p></form></main>);
 }

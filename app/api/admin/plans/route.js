@@ -1,12 +1,11 @@
-import { createHash, timingSafeEqual } from 'crypto';
+import { isAdmin } from '@/lib/admin';
 import { db, Plan } from '@/lib/db';
-const h = s => createHash('sha256').update(String(s)).digest();
 const perGB = (size, cost) => { const [, n, u] = String(size).match(/([\d.]+)\s*(MB|GB|TB)/i) || []; return cost / (n * { MB: 1 / 1024, GB: 1, TB: 1024 }[u?.toUpperCase()]); };
 export const maxDuration = 60;
 export async function POST(req) {
   try {
-    const b = await req.json(), k = process.env.ADMIN_KEY;
-    if (!k || k.length < 24 || !timingSafeEqual(h(b.adminKey), h(k))) return Response.json({ error: 'Not allowed' }, { status: 403 });
+    const b = await req.json();
+    if (!(await isAdmin())) return Response.json({ error: 'Please log in at /admin/login' }, { status: 403 });
     const markup = Number(b.markup);
     if (!(markup >= 1 && markup <= 200)) throw new Error('Markup must be 1 to 200 percent');
     let j;

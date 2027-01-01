@@ -1,11 +1,11 @@
-import { createHash, timingSafeEqual, randomUUID } from 'crypto';
+import { isAdmin } from '@/lib/admin';
+import { randomUUID } from 'crypto';
 import { db, Plan } from '@/lib/db';
 import { Provider, seal } from '@/lib/providers';
-const h = s => createHash('sha256').update(String(s)).digest();
 export async function POST(req) {
   try {
-    const { adminKey, action, data = {} } = await req.json(), k = process.env.ADMIN_KEY;
-    if (!k || k.length < 24 || !timingSafeEqual(h(adminKey), h(k))) return Response.json({ error: 'Not allowed' }, { status: 403 });
+    const { action, data = {} } = await req.json();
+    if (!(await isAdmin())) return Response.json({ error: 'Please log in at /admin/login' }, { status: 403 });
     await db();
     const v = f => String(data[f] ?? '').trim();
     if (action === 'plan') {
