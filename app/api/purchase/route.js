@@ -5,7 +5,7 @@ import { isLive, gladToken } from '@/lib/keys';
 import { db, User, Tx, Plan, checkSecret } from '@/lib/db';
 import { userId } from '@/lib/auth';
 import { Provider, sendCustom } from '@/lib/providers';
-import { sendData } from '@/lib/gladtidings';
+import { sendData, sendAirtime } from '@/lib/gladtidings';
 export const maxDuration = 60;
 
 export async function POST(req) {
@@ -14,7 +14,8 @@ export async function POST(req) {
   try {
     const b = await req.json(); await db();
     const live = await isLive();
-    const phone = String(b.phone), network = String(b.network), code = String(b.plan);
+    const phone = String(b.phone), network = String(b.network);
+    let code = String(b.plan);
     if (!/^0\d{10}$/.test(phone)) throw new Error('Enter an 11-digit phone number');
     if (!['MTN','AIRTEL','GLO','9MOBILE'].includes(network)) throw new Error('Choose a network');
     const isData = b.type === 'data';
@@ -27,10 +28,10 @@ export async function POST(req) {
       if (live && (p.provider ? !provider : !(await gladToken()))) throw new Error('This plan is not available right now');
       amount = p.price; detail = `${network} ${p.name} to ${phone}`;
     } else {
-      if (live) throw new Error('Airtime is not available yet');
+      if (live && !(await gladToken())) throw new Error('Airtime is not available right now');
       const n = Number(b.amount);
       if (!Number.isInteger(n) || n < 50 || n > 10000) throw new Error('Airtime must be ₦50 to ₦10,000');
-      amount = n * 100; detail = `${network} airtime to ${phone}`;
+      amount = n * 100; code = `AIR-${n}`; detail = `${network} airtime to ${phone}`;
     }
     const u = await User.findById(id);
     await checkSecret(u, await bcrypt.compare(String(b.pin), u.pin));
@@ -48,10 +49,10 @@ export async function POST(req) {
     });
     if (!live) return Response.json({ message: 'Test purchase recorded. Nothing was sent to the phone.' });
 
-    const result = provider ? await sendCustom(provider, plan, { network, phone, ident }) : await sendData({ network, phone, code, ident });
+    const result = !isData ? await sendAirtime({ network, phone, naira: amount / 100 }) : provider ? await sendCustom(provider, plan, { network, phone, ident }) : await sendData({ network, phone, code, ident });
     await Tx.updateOne({ ref, status: 'PENDING' },
       { status: result.success ? 'SUCCESS' : 'PENDING', providerId: result.providerId, note: result.note }, { strict: false });
-    return Response.json({ message: result.success ? 'Data sent successfully.' : 'Your order is pending. Do not buy it again. Contact support if it does not arrive.' });
+    return Response.json({ message: result.success ? 'Sent successfully.' : 'Your order is pending. Do not buy it again. Contact support if it does not arrive.' });
   } catch (e) {
     return Response.json({ error: e.code === 11000 ? 'Already submitted. Check your transactions.' : e.message }, { status: 400 });
   }
