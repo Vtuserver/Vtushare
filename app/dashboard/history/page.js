@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { db, Tx } from '@/lib/db';
+import { autoRefund } from '@/lib/refund';
 import { userId } from '@/lib/auth';
 const TYPES = { data: 'Data', airtime: 'Airtime', other: 'Other' };
 export default async function History({ searchParams }) {
@@ -9,6 +10,7 @@ export default async function History({ searchParams }) {
   const filter = { user: id, type: type === 'other' ? { $nin: ['data', 'airtime'] } : type };
   if (q) filter.detail = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') };
   await db();
+  await autoRefund(id);
   const found = await Tx.find(filter).sort({ createdAt: -1 }).skip((page - 1) * 20).limit(21);
   const link = n => `?type=${type}&q=${encodeURIComponent(q)}&page=${n}`;
   const naira = k => '₦' + (k / 100).toLocaleString('en-NG', { minimumFractionDigits: 2 });

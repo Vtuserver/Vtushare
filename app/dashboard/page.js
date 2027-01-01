@@ -5,6 +5,7 @@ import { userId } from '@/lib/auth';
 import Support from './Support';
 import Popup from './Popup';
 import { Notice } from '@/lib/notices';
+import { autoRefund } from '@/lib/refund';
 import Balance from './Balance';
 import Accounts from './Accounts';
 const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/services?kind=cable'],['Electricity','Lightbulb','/dashboard/services?kind=electricity'],['Results','GraduationCap','/dashboard/services?kind=result'],['Bonus to Wallet','Gift','/dashboard/referrals'],['Referrals','Users','/dashboard/referrals'],['Airtime to Cash','Banknote','/dashboard/airtime-cash'],['Transfer','Send','/dashboard/transfer'],['Developer API','Code','/dashboard/developer'],['Bulk Data','Layers','/dashboard/bulk'],['Data Card','CreditCard','/dashboard/pins?type=datacard'],['Data PIN','Ticket','/dashboard/pins?type=datapin'],['Recharge Print','Printer','/dashboard/pins?type=recharge'],['Bulk SMS','Mail','/dashboard/sms'],['Price List','Table','/dashboard/pricing'],['Notifications','Bell','/dashboard/notifications']];
@@ -17,6 +18,7 @@ const Tiles = ({ items }) => <div className="grid">{items.map(([name, icon, href
 export default async function Dashboard() {
   const id = await userId(); if (!id) redirect('/login');
   await db();
+  await autoRefund(id);
   const u = await User.findById(id); if (!u || ['blocked', 'deleted'].includes(u.status)) redirect('/login');
   const txs = await Tx.find({ user: id }).sort({ createdAt: -1 }).limit(10);
   const pop = await Notice.findOne({ active: true, popup: true }).sort({ createdAt: -1 });
