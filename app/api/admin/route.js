@@ -8,9 +8,11 @@ export async function POST(req) {
     if (!(amount > 0) || !reason || !reference || !['credit', 'debit'].includes(b.action)) throw new Error('Action, amount, reason and reference are required');
     await db();
     const by = await adminName(), email = String(b.email).trim().toLowerCase(), change = b.action === 'credit' ? amount : -amount;
-    if (by === email && !(await isOwner())) throw new Error('You cannot adjust your own wallet');
+    const target = await User.findOne({ $or: [{ email }, { username: email }] });
+    if (!target) throw new Error('User not found');
+    if (by === target.email && !(await isOwner())) throw new Error('You cannot adjust your own wallet');
     await mongoose.connection.transaction(async session => {
-      const u = await User.findOneAndUpdate({ email, ...(change < 0 && { balance: { $gte: amount } }) }, { $inc: { balance: change } }, { new: true, session });
+      const u = await User.findOneAndUpdate({ _id: target._id, ...(change < 0 && { balance: { $gte: amount } }) }, { $inc: { balance: change } }, { new: true, session });
       if (!u) throw new Error('User not found or balance too low');
       await Tx.create([{ user: u._id, ref: `adj:${reference}`, type: b.action === 'credit' ? 'funding' : 'debit', detail: `${reason} (by ${by})`, amount, before: u.balance - change, after: u.balance, status: 'SUCCESS' }], { session });
     });

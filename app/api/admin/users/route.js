@@ -14,7 +14,7 @@ export async function POST(req) {
       await u.save();
     }
     const s = String(q).slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const users = await User.find({ $or: [{ email: { $regex: s, $options: 'i' } }, { name: { $regex: s, $options: 'i' } }] }).select('name email role status balance').sort({ createdAt: -1 }).limit(30);
+    const users = await User.find({ $or: [{ email: { $regex: s, $options: 'i' } }, { name: { $regex: s, $options: 'i' } }, { username: { $regex: s, $options: 'i' } }] }).select('name email role status balance').sort({ createdAt: -1 }).limit(30);
     return Response.json({ users });
   } catch (e) { return Response.json({ error: e.message }, { status: 400 }); }
 }

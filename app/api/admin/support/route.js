@@ -10,7 +10,7 @@ export async function POST(req) {
       if (!(await isOwner())) throw new Error('Only the owner can change numbers and rates');
       for (const f of FIELDS) {
         const v = String(b.values?.[f] ?? '').trim();
-        const ok = !v || (f === 'whatsapp' ? /^234\d{10}$/.test(v) : f === 'group' ? v.startsWith('https://chat.whatsapp.com/') : f.endsWith('_rate') ? Number(v) > 0 && Number(v) <= 100 : /^0\d{10}$/.test(v));
+        const ok = !v || (f === 'a2c_message' ? v.length <= 500 : f === 'whatsapp' ? /^234\d{10}$/.test(v) : f === 'group' ? v.startsWith('https://chat.whatsapp.com/') : f.endsWith('_rate') ? Number(v) > 0 && Number(v) <= 100 : /^0\d{10}$/.test(v));
         if (!ok) throw new Error(`Check ${f}`);
         await setSupport(f, v);
       }

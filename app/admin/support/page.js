@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-const LABELS = [['phone','Call number (080...)'], ['whatsapp','WhatsApp number (234...)'], ['group','WhatsApp group link'],
+const LABELS = [['phone','Call number (080...)'], ['whatsapp','WhatsApp number (234...)'], ['group','WhatsApp group link'], ['a2c_message','Airtime to cash message. Use {amount} {phone} {number} {credit}'],
   ...['MTN','AIRTEL','GLO','9MOBILE'].flatMap(n => [[`${n}_number`, `${n} number that receives airtime`], [`${n}_rate`, `${n} rate (% paid to customer)`]])];
 export default function Support() {
   const [values, setValues] = useState({}), [list, setList] = useState([]), [msg, setMsg] = useState('');

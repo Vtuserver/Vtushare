@@ -14,6 +14,6 @@ export async function POST(req) {
     if (await Tx.countDocuments({ user: id, type: 'a2c', status: 'PENDING' }) >= 3) throw new Error('You already have 3 requests waiting');
     const amount = Math.floor(n * rate);
     await Tx.create({ user: id, ref: `${id}:${String(b.key)}`, type: 'a2c', detail: `Airtime to cash: ${net} ₦${n} from ${phone} to ${to}`, amount, before: u.balance, after: u.balance, status: 'PENDING' });
-    return Response.json({ message: `Request saved. Now transfer ₦${n} airtime from ${phone} to ${to}. You get ₦${amount / 100} after we confirm it.` });
+    return Response.json({ message: (s.a2c_message || 'Request saved. Now transfer ₦{amount} airtime from {phone} to {number}. You get ₦{credit} after we confirm it.').replace(/\{(amount|phone|number|credit)\}/g, (_, k) => ({ amount: n, phone, number: to, credit: amount / 100 })[k]) });
   } catch (e) { return Response.json({ error: e.code === 11000 ? 'Already submitted' : e.message }, { status: 400 }); }
 }

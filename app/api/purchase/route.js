@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { isLive, gladToken } from '@/lib/keys';
 import { priceFor } from '@/lib/notices';
+import { apiUser } from '@/lib/apikey';
 import { db, User, Tx, Plan, checkSecret } from '@/lib/db';
 import { userId } from '@/lib/auth';
 import { Provider, sendCustom } from '@/lib/providers';
@@ -10,10 +11,14 @@ import { sendData, sendAirtime } from '@/lib/gladtidings';
 export const maxDuration = 60;
 
 export async function POST(req) {
-  const id = await userId();
+  const api = await apiUser(req), id = api ? api.id : await userId();
   if (!id) return Response.json({ error: 'Please log in' }, { status: 401 });
   try {
     const b = await req.json(); await db();
+    if (api) {
+      if (!/^[\w-]{6,40}$/.test(String(b.reference))) throw new Error('A reference of 6-40 characters is required');
+      b.key = `api-${b.reference}`;
+    }
     const live = await isLive();
     const phone = String(b.phone), network = String(b.network);
     let code = String(b.plan);
@@ -36,7 +41,7 @@ export async function POST(req) {
     }
     const u = await User.findById(id);
     if (plan) amount = priceFor(plan, u.role);
-    await checkSecret(u, await bcrypt.compare(String(b.pin), u.pin));
+    if (!api) await checkSecret(u, await bcrypt.compare(String(b.pin), u.pin));
     if (live && await Tx.exists({ user: id, status: 'PENDING', phone, code }))
       throw new Error('This order is already pending. Contact support before buying it again.');
 
