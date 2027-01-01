@@ -7,9 +7,9 @@ import Popup from './Popup';
 import { Notice } from '@/lib/notices';
 import Balance from './Balance';
 import Accounts from './Accounts';
-const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/services?kind=cable'],['Electricity','Lightbulb','/dashboard/services?kind=electricity'],['Results','GraduationCap','/dashboard/services?kind=result'],['Bonus to Wallet','Gift','/dashboard/referrals'],['Referrals','Users','/dashboard/referrals'],['Airtime to Cash','Banknote','/dashboard/airtime-cash'],['Transfer','Send','/dashboard/transfer'],['Developer API','Code','/dashboard/developer'],['Price List','Table','/dashboard/pricing'],['Notifications','Bell','/dashboard/notifications']];
+const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/services?kind=cable'],['Electricity','Lightbulb','/dashboard/services?kind=electricity'],['Results','GraduationCap','/dashboard/services?kind=result'],['Bonus to Wallet','Gift','/dashboard/referrals'],['Referrals','Users','/dashboard/referrals'],['Airtime to Cash','Banknote','/dashboard/airtime-cash'],['Transfer','Send','/dashboard/transfer'],['Developer API','Code','/dashboard/developer'],['Bulk Data','Layers','/dashboard/bulk'],['Data Card','CreditCard','/dashboard/pins?type=datacard'],['Data PIN','Ticket','/dashboard/pins?type=datapin'],['Recharge Print','Printer','/dashboard/pins?type=recharge'],['Price List','Table','/dashboard/pricing'],['Notifications','Bell','/dashboard/notifications']];
 const history = [['Data','Wifi','/dashboard/history?type=data'],['Airtime','Smartphone','/dashboard/history?type=airtime'],['Other','History','/dashboard/history?type=other']];
-const soon = [['Bulk Data','Layers'],['Data Card','CreditCard'],['Data PIN','Ticket'],['Bulk SMS','Mail'],['Recharge Print','Printer']];
+const soon = [['Bulk SMS','Mail']];
 const Tiles = ({ items }) => <div className="grid">{items.map(([name, icon, href]) => {
   const Icon = I[icon], inner = <><Icon aria-hidden />{name}{!href && <small>Soon</small>}</>;
   return href ? <a key={name} className="tile" href={href}>{inner}</a> : <div key={name} className="tile off">{inner}</div>;
