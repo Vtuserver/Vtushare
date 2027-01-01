@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import ElecForm from './ElecForm';
 import CableForm from './CableForm';
 import Form from '../../Form';
 import { db, Plan } from '@/lib/db';
@@ -19,5 +20,5 @@ export default async function Services({ searchParams }) {
     fields = [['item','Product','text',list.map(p => [p.code, `${p.network} ${p.name} - ₦${p.price / 100}`])], ['number', kind === 'cable' ? 'Smartcard / IUC number' : 'Your phone number']];
   }
   return (<main><a href="/dashboard">Back to dashboard</a><h2>{{ cable: 'Cable TV', result: 'Result checker', electricity: 'Electricity' }[kind]}</h2><p>{note}</p>
-    {kind === 'cable' ? <CableForm options={fields[0][3]} /> : <Form key={kind} url="/api/services" extra={{ kind }} button="Place order" fields={[...fields, ['pin','Transaction PIN','password']]} />}</main>);
+    {kind === 'electricity' ? <ElecForm discos={DISCOS} /> : kind === 'cable' ? <CableForm options={fields[0][3]} /> : <Form key={kind} url="/api/services" extra={{ kind }} button="Place order" fields={[...fields, ['pin','Transaction PIN','password']]} />}</main>);
 }
