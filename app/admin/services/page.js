@@ -11,6 +11,7 @@ export default function Services() {
   const box = (label, value, on) => <label>{label}<input value={value ?? ''} onChange={e => on(e.target.value)} /></label>;
   return (<main><h2>Services</h2><p role="status">{msg}</p><h3>Pending orders</h3>
     {d.orders.map(o => <div className="card" key={o._id}><p>{o.detail} (₦{o.amount / 100})</p><div className="row">
+      {o.type === 'cable' && <button onClick={() => call({ op: 'check', id: o._id })}>Check status</button>}
       <button onClick={() => { const note = prompt('Token, PIN or note for the customer'); if (note !== null) call({ op: 'done', id: o._id, note }); }}>Done</button>
       <button onClick={() => confirm('Refund this order?') && call({ op: 'refund', id: o._id })}>Refund</button></div></div>)}
     <h3>Fees and rewards (₦)</h3><div className="card">{box('Electricity fee', d.electricityFee, v => setD({ ...d, electricityFee: v }))}{box('Referral reward', d.referralBonus, v => setD({ ...d, referralBonus: v }))}<button onClick={() => call({ op: 'fees', ...d })}>Save</button></div>
