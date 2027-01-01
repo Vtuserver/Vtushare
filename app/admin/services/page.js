@@ -15,7 +15,7 @@ export default function Services() {
       {o.type === 'cable' && <button onClick={() => call({ op: 'check', id: o._id })}>Check status</button>}
       <button onClick={() => { const note = prompt('Token, PIN or note for the customer'); if (note !== null) call({ op: 'done', id: o._id, note }); }}>Done</button>
       <button onClick={() => confirm('Refund this order?') && call({ op: 'refund', id: o._id })}>Refund</button></div></div>)}
-    <Discos /><h3>Fees and rewards (₦)</h3><div className="card">{box('Electricity fee', d.electricityFee, v => setD({ ...d, electricityFee: v }))}{box('Referral reward', d.referralBonus, v => setD({ ...d, referralBonus: v }))}<button onClick={() => call({ op: 'fees', ...d })}>Save</button></div>
+    <Discos /><h3>Fees and rewards (₦)</h3><div className="card">{box('Electricity fee', d.electricityFee, v => setD({ ...d, electricityFee: v }))}{box('SMS price per page (0 = off)', d.smsPrice, v => setD({ ...d, smsPrice: v }))}{box('Referral reward', d.referralBonus, v => setD({ ...d, referralBonus: v }))}<button onClick={() => call({ op: 'fees', ...d })}>Save</button></div>
     <h3>Cable and result products</h3><div className="card">{box('DSTV, GOTV, STARTIME, WAEC, NECO or NABTEB', p.network, v => setP({ ...p, network: v }))}{box('Name', p.name, v => setP({ ...p, name: v }))}{box('Selling price (₦)', p.price, v => setP({ ...p, price: v }))}
       <button onClick={() => call({ op: 'product', ...p }).then(() => setP(NEW))}>{p.code ? 'Save changes' : 'Add product'}</button></div>
     <div className="card">{d.products.map(x => <div className="row" key={x.code} onClick={() => { setP({ ...x, price: x.price / 100 }); }}><span>{x.network} {x.name}</span><b>₦{x.price / 100}</b></div>)}</div></main>);

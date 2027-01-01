@@ -9,7 +9,7 @@ export async function POST(req) {
     if (b.op === 'product') {
       const price = Math.round(Number(b.price) * 100);
       if (!TYPES[b.type] || !(price > 0) || !b.network || !b.name) throw new Error('Fill in every box');
-      const doc = { type: b.type, network: String(b.network), name: String(b.name), price, active: b.active !== false };
+      const doc = { type: b.type, network: String(b.network).trim().toUpperCase(), name: String(b.name), ref: String(b.ref || '').trim(), price, active: b.active !== false };
       if (b.id) await Product.updateOne({ _id: String(b.id) }, doc); else await Product.create(doc);
     }
     if (b.op === 'done' || b.op === 'refund') await mongoose.connection.transaction(async session => {

@@ -16,18 +16,29 @@ export async function POST(req) {
       if (!r.ok) throw new Error(`GladTidings refused (${r.status}). Paste the response instead.`);
       j = await r.json();
     }
-    const ops = new Map(); let skipped = 0;
+    const ops = new Map(), costs = new Map(); let skipped = 0;
+    const full = Array.isArray(j.data_plans);
+    if (full) j.Dataplans = Object.fromEntries(j.data_plans.map(g => [g.name, { ALL: g.items.filter(p => {
+      // Huge or mismatched list prices and "unavailable" labels mark switched-off plans
+      const ok = Number(p.plan_amount) <= p.api_price * 1.5 && !/unavailable|not available|down/i.test(p.month_validate);
+      if (!ok) skipped++; return ok;
+    }).map(p => ({ ...p, plan_amount: p.api_price })) }]));
     const add = (code, network, name, price) => ops.set(code, { updateOne: { filter: { code }, update: { $set: { network, name, price }, $setOnInsert: { active: true } }, upsert: true } });
     for (const group of Object.values(j.Dataplans || {}))
       for (const p of group.ALL || []) {
         const cost = Number(p.plan_amount), rate = perGB(p.plan, cost);
         if (!(rate >= 80 && rate <= 2000 && cost < 100000)) { skipped++; continue; } // odd or very large prices
+        costs.set(`GT-${p.id}`, cost * 100);
         add(`GT-${p.id}`, p.plan_network, `${p.plan} ${p.plan_type} (${p.month_validate})`, Math.ceil(cost * (1 + markup / 100) / 5) * 500);
       }
     if (!ops.size) throw new Error('No data plans found in that response');
     for (const list of Object.values(j.Cableplan || {}))
       for (const p of list) if (p.cable) add(`CB-${p.id}`, p.cable, p.package, Math.round(Number(p.plan_amount) * 100));
     await db();
+    if (full) {
+      await Plan.updateMany({ code: { $regex: '^GT-', $nin: [...costs.keys()] } }, { active: false });
+      for (const m of await Plan.find({ manual: true }).lean()) if (m.price < costs.get(m.code)) await Plan.updateOne({ code: m.code }, { active: false });
+    }
     for (const m of await Plan.find({ manual: true }).lean()) ops.delete(m.code); // keep the admin's edits
     if (ops.size) await Plan.bulkWrite([...ops.values()]);
     await Plan.updateMany({ code: { $not: /^(GT|CB|C)-/ } }, { active: false });

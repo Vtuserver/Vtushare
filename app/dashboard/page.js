@@ -7,9 +7,9 @@ import Popup from './Popup';
 import { Notice } from '@/lib/notices';
 import Balance from './Balance';
 import Accounts from './Accounts';
-const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/services?kind=cable'],['Electricity','Lightbulb','/dashboard/services?kind=electricity'],['Results','GraduationCap','/dashboard/services?kind=result'],['Bonus to Wallet','Gift','/dashboard/referrals'],['Referrals','Users','/dashboard/referrals'],['Airtime to Cash','Banknote','/dashboard/airtime-cash'],['Transfer','Send','/dashboard/transfer'],['Developer API','Code','/dashboard/developer'],['Bulk Data','Layers','/dashboard/bulk'],['Data Card','CreditCard','/dashboard/pins?type=datacard'],['Data PIN','Ticket','/dashboard/pins?type=datapin'],['Recharge Print','Printer','/dashboard/pins?type=recharge'],['Price List','Table','/dashboard/pricing'],['Notifications','Bell','/dashboard/notifications']];
+const main = [['Buy Data','Wifi','/dashboard/buy?type=data'],['Airtime','Smartphone','/dashboard/buy?type=airtime'],['Cable TV','Tv','/dashboard/services?kind=cable'],['Electricity','Lightbulb','/dashboard/services?kind=electricity'],['Results','GraduationCap','/dashboard/services?kind=result'],['Bonus to Wallet','Gift','/dashboard/referrals'],['Referrals','Users','/dashboard/referrals'],['Airtime to Cash','Banknote','/dashboard/airtime-cash'],['Transfer','Send','/dashboard/transfer'],['Developer API','Code','/dashboard/developer'],['Bulk Data','Layers','/dashboard/bulk'],['Data Card','CreditCard','/dashboard/pins?type=datacard'],['Data PIN','Ticket','/dashboard/pins?type=datapin'],['Recharge Print','Printer','/dashboard/pins?type=recharge'],['Bulk SMS','Mail','/dashboard/sms'],['Price List','Table','/dashboard/pricing'],['Notifications','Bell','/dashboard/notifications']];
 const history = [['Data','Wifi','/dashboard/history?type=data'],['Airtime','Smartphone','/dashboard/history?type=airtime'],['Other','History','/dashboard/history?type=other']];
-const soon = [['Bulk SMS','Mail']];
+const soon = [];
 const Tiles = ({ items }) => <div className="grid">{items.map(([name, icon, href]) => {
   const Icon = I[icon], inner = <><Icon aria-hidden />{name}{!href && <small>Soon</small>}</>;
   return href ? <a key={name} className="tile" href={href}>{inner}</a> : <div key={name} className="tile off">{inner}</div>;
@@ -33,7 +33,7 @@ export default async function Dashboard() {
       <div className="row" key={t.ref}><div>{t.detail}<small>{t.createdAt.toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos' })}</small></div><b>{naira(t.amount)}<br /><span className="tag">{t.status}</span></b></div>)
       : <>No transactions yet. <a href="/dashboard/buy">Buy your first data plan</a></>}</div>
     <Support />
-    <h3>More services</h3><Tiles items={soon} />
+    
   </main>
   <nav><a href="/dashboard"><I.Home aria-hidden />Home</a><a href="/dashboard/buy"><I.Wifi aria-hidden />Data</a><a href="/dashboard/history"><I.History aria-hidden />History</a>
     <form action="/api/logout" method="post"><button><I.LogOut aria-hidden />Logout</button></form></nav></>);
